@@ -1,10 +1,11 @@
 import React, { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
-import { Plus, Pencil, Trash2, Search, ExternalLink, Star, CheckCircle2, XCircle } from "lucide-react";
+import { Plus, Pencil, Trash2, Search, ExternalLink, Star, CheckCircle2, XCircle, Link2 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import ProductForm from "@/components/admin/ProductForm";
+import ImportFromAmazonModal from "@/components/admin/ImportFromAmazonModal";
 
 export default function AdminProducts() {
   const queryClient = useQueryClient();
@@ -12,6 +13,7 @@ export default function AdminProducts() {
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [editingProduct, setEditingProduct] = useState(null);
   const [showForm, setShowForm] = useState(false);
+  const [showImport, setShowImport] = useState(false);
 
   const { data: products = [], isLoading } = useQuery({
     queryKey: ["admin-products-list"],
@@ -41,12 +43,20 @@ export default function AdminProducts() {
           <h2 className="font-display font-bold text-xl text-[#1B2D6B]">Products</h2>
           <p className="text-xs text-gray-400 font-body mt-0.5">{products.length} total products</p>
         </div>
-        <button
-          onClick={() => { setEditingProduct(null); setShowForm(true); }}
-          className="flex items-center gap-2 h-9 px-5 rounded-xl bg-[#1B2D6B] text-white font-display font-semibold text-xs hover:bg-[#162460] transition-all shrink-0"
-        >
-          <Plus className="w-4 h-4" /> Add Product
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setShowImport(true)}
+            className="flex items-center gap-2 h-9 px-4 rounded-xl border border-[#FF9900] text-[#FF9900] font-display font-semibold text-xs hover:bg-[#FF9900]/5 transition-all shrink-0"
+          >
+            <Link2 className="w-4 h-4" /> Import from Amazon
+          </button>
+          <button
+            onClick={() => { setEditingProduct(null); setShowForm(true); }}
+            className="flex items-center gap-2 h-9 px-5 rounded-xl bg-[#1B2D6B] text-white font-display font-semibold text-xs hover:bg-[#162460] transition-all shrink-0"
+          >
+            <Plus className="w-4 h-4" /> Add Product
+          </button>
+        </div>
       </div>
 
       {/* Filters */}
@@ -171,6 +181,16 @@ export default function AdminProducts() {
           </div>
         )}
       </div>
+
+      {showImport && (
+        <ImportFromAmazonModal
+          onClose={() => setShowImport(false)}
+          onImported={() => {
+            queryClient.invalidateQueries({ queryKey: ["admin-products-list"] });
+            setShowImport(false);
+          }}
+        />
+      )}
 
       {/* Product Form Modal */}
       {showForm && (
