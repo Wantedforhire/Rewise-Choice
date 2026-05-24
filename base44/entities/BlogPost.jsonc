@@ -1,0 +1,60 @@
+{
+  "name": "BlogPost",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Blog post title"
+    },
+    "slug": {
+      "type": "string",
+      "description": "URL-friendly slug"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "reviews",
+        "buying_guides",
+        "tips",
+        "news",
+        "comparisons"
+      ],
+      "description": "Blog category"
+    },
+    "excerpt": {
+      "type": "string",
+      "description": "Short summary shown in listing"
+    },
+    "content": {
+      "type": "string",
+      "description": "Full blog post content (markdown)"
+    },
+    "cover_image": {
+      "type": "string",
+      "description": "Cover image URL"
+    },
+    "author": {
+      "type": "string",
+      "description": "Author name"
+    },
+    "read_time": {
+      "type": "number",
+      "description": "Estimated reading time in minutes"
+    },
+    "is_published": {
+      "type": "boolean",
+      "default": false
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Tags for the post"
+    }
+  },
+  "required": [
+    "title",
+    "content"
+  ]
+}

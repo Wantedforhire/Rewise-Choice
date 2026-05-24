@@ -11,6 +11,7 @@ const NAV_LINKS = [
   { label: "Smartphones", path: "/products?category=smartphones" },
   { label: "Laptops", path: "/products?category=laptops" },
   { label: "Gaming", path: "/products?category=gaming" },
+  { label: "Blog", path: "/blog" },
 ];
 
 export default function Navbar({ cartCount = 0, onCartClick }) {

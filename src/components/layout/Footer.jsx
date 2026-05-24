@@ -14,6 +14,12 @@ const FOOTER_LINKS = {
     { label: "Home Tech", path: "/products?category=home_appliances" },
     { label: "Gadgets", path: "/products?category=gadgets" },
   ],
+  Blog: [
+    { label: "Tech Reviews", path: "/blog?category=reviews" },
+    { label: "Buying Guides", path: "/blog?category=buying_guides" },
+    { label: "Tips & Tricks", path: "/blog?category=tips" },
+    { label: "Comparisons", path: "/blog?category=comparisons" },
+  ],
   Company: [
     { label: "About Us", path: "/" },
     { label: "Careers", path: "/" },

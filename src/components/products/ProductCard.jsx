@@ -1,10 +1,8 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ShoppingCart, Eye, Star } from "lucide-react";
-import { base44 } from "@/api/base44Client";
-import { useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { ExternalLink, Eye, Star } from "lucide-react";
+import { formatINR } from "@/utils/currency";
 
 const BADGE_STYLES = {
   new: "bg-[#3CB54A] text-white",
@@ -15,28 +13,18 @@ const BADGE_STYLES = {
 
 export default function ProductCard({ product, featured = false }) {
   const [isHovered, setIsHovered] = useState(false);
-  const [adding, setAdding] = useState(false);
-  const queryClient = useQueryClient();
-
-  const addToCart = async (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setAdding(true);
-    await base44.entities.CartItem.create({
-      product_id: product.id,
-      product_name: product.name,
-      product_image: product.image_url,
-      price: product.price,
-      quantity: 1,
-    });
-    queryClient.invalidateQueries({ queryKey: ["cart"] });
-    toast.success("Added to cart!");
-    setAdding(false);
-  };
 
   const discount = product.original_price
     ? Math.round(((product.original_price - product.price) / product.original_price) * 100)
     : 0;
+
+  const handleAmazon = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (product.amazon_url) {
+      window.open(product.amazon_url, "_blank", "noopener,noreferrer");
+    }
+  };
 
   return (
     <motion.div
@@ -61,21 +49,19 @@ export default function ProductCard({ product, featured = false }) {
               alt={product.name}
               className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
             />
-            {/* Hover overlay */}
             <div className={`absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent transition-opacity duration-300 ${isHovered ? "opacity-100" : "opacity-0"}`} />
-            {/* Quick actions */}
+            {/* Hover quick actions */}
             <motion.div
               animate={{ y: isHovered ? 0 : 10, opacity: isHovered ? 1 : 0 }}
               transition={{ duration: 0.2 }}
               className="absolute bottom-3 left-3 right-3 flex gap-2"
             >
               <button
-                onClick={addToCart}
-                disabled={adding}
-                className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl bg-white font-display font-bold text-xs text-[#1B2D6B] hover:bg-[#1B2D6B] hover:text-white transition-all shadow-md disabled:opacity-70"
+                onClick={handleAmazon}
+                className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl bg-[#FF9900] font-display font-bold text-xs text-white hover:bg-[#e68a00] transition-all shadow-md"
               >
-                <ShoppingCart className="w-3.5 h-3.5" />
-                {adding ? "ADDING..." : "QUICK ADD"}
+                <ExternalLink className="w-3.5 h-3.5" />
+                BUY ON AMAZON
               </button>
               <Link
                 to={`/product/${product.id}`}
@@ -98,11 +84,11 @@ export default function ProductCard({ product, featured = false }) {
             <div className="flex items-center justify-between mt-3">
               <div className="flex items-baseline gap-2">
                 <span className="font-display font-bold text-base text-[#1B2D6B]">
-                  ${product.price?.toLocaleString()}
+                  {formatINR(product.price)}
                 </span>
                 {product.original_price && (
                   <span className="text-xs text-gray-400 line-through font-body">
-                    ${product.original_price.toLocaleString()}
+                    {formatINR(product.original_price)}
                   </span>
                 )}
               </div>
