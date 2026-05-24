@@ -4,12 +4,13 @@ import { motion } from "framer-motion";
 import { ShoppingCart, Eye, Star } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 
 const BADGE_STYLES = {
-  new: "bg-accent text-white",
-  bestseller: "bg-primary text-white",
+  new: "bg-[#3CB54A] text-white",
+  bestseller: "bg-[#1B2D6B] text-white",
   limited: "bg-red-500 text-white",
-  sale: "bg-green-600 text-white",
+  sale: "bg-orange-500 text-white",
 };
 
 export default function ProductCard({ product, featured = false }) {
@@ -29,6 +30,7 @@ export default function ProductCard({ product, featured = false }) {
       quantity: 1,
     });
     queryClient.invalidateQueries({ queryKey: ["cart"] });
+    toast.success("Added to cart!");
     setAdding(false);
   };
 
@@ -38,42 +40,39 @@ export default function ProductCard({ product, featured = false }) {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className={`group card-hover ${featured ? "sm:col-span-2 sm:row-span-2" : ""}`}
+      className={featured ? "sm:col-span-2 sm:row-span-2" : ""}
     >
-      <Link to={`/product/${product.id}`} className="block">
-        <div className="relative rounded-2xl bg-white border border-border overflow-hidden transition-all duration-300 group-hover:border-primary/30">
-          {/* Badge */}
-          {product.badge && (
-            <span className={`absolute top-3 left-3 z-10 px-2.5 py-1 rounded-md text-[10px] font-mono font-bold uppercase ${BADGE_STYLES[product.badge] || "bg-secondary text-foreground"}`}>
-              {product.badge}
-            </span>
-          )}
-
+      <Link to={`/product/${product.id}`} className="block group">
+        <div className="bg-white border border-gray-100 rounded-2xl overflow-hidden transition-all duration-300 group-hover:shadow-lg group-hover:border-[#1B2D6B]/15">
           {/* Image */}
-          <div className={`relative overflow-hidden bg-secondary/60 ${featured ? "aspect-[4/3]" : "aspect-square"}`}>
+          <div className={`relative overflow-hidden bg-gray-50 ${featured ? "aspect-[4/3]" : "aspect-square"}`}>
+            {product.badge && (
+              <span className={`absolute top-3 left-3 z-10 px-2.5 py-1 rounded-md text-[10px] font-mono font-bold uppercase ${BADGE_STYLES[product.badge] || "bg-gray-200 text-gray-700"}`}>
+                {product.badge}
+              </span>
+            )}
             <img
               src={isHovered && product.hover_image_url ? product.hover_image_url : product.image_url}
               alt={product.name}
-              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-
-            {/* Quick actions overlay */}
+            {/* Hover overlay */}
+            <div className={`absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent transition-opacity duration-300 ${isHovered ? "opacity-100" : "opacity-0"}`} />
+            {/* Quick actions */}
             <motion.div
-              initial={false}
-              animate={{ y: isHovered ? 0 : 12, opacity: isHovered ? 1 : 0 }}
-              transition={{ duration: 0.25 }}
+              animate={{ y: isHovered ? 0 : 10, opacity: isHovered ? 1 : 0 }}
+              transition={{ duration: 0.2 }}
               className="absolute bottom-3 left-3 right-3 flex gap-2"
             >
               <button
                 onClick={addToCart}
                 disabled={adding}
-                className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl bg-white/90 backdrop-blur-sm font-display font-bold text-xs text-primary hover:bg-primary hover:text-white transition-all shadow-md"
+                className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl bg-white font-display font-bold text-xs text-[#1B2D6B] hover:bg-[#1B2D6B] hover:text-white transition-all shadow-md disabled:opacity-70"
               >
                 <ShoppingCart className="w-3.5 h-3.5" />
                 {adding ? "ADDING..." : "QUICK ADD"}
@@ -81,7 +80,7 @@ export default function ProductCard({ product, featured = false }) {
               <Link
                 to={`/product/${product.id}`}
                 onClick={(e) => e.stopPropagation()}
-                className="w-10 h-10 flex items-center justify-center rounded-xl bg-white/90 backdrop-blur-sm hover:bg-accent hover:text-white transition-all shadow-md text-foreground"
+                className="w-10 h-10 flex items-center justify-center rounded-xl bg-white text-[#1B2D6B] hover:bg-[#3CB54A] hover:text-white transition-all shadow-md"
               >
                 <Eye className="w-4 h-4" />
               </Link>
@@ -90,21 +89,19 @@ export default function ProductCard({ product, featured = false }) {
 
           {/* Info */}
           <div className="p-4">
-            <h3 className="font-display font-semibold text-sm text-foreground group-hover:text-primary transition-colors line-clamp-1">
+            <h3 className="font-display font-semibold text-sm text-gray-800 group-hover:text-[#1B2D6B] transition-colors line-clamp-1">
               {product.name}
             </h3>
             {product.short_description && (
-              <p className="text-xs text-muted-foreground mt-1 font-body line-clamp-1">
-                {product.short_description}
-              </p>
+              <p className="text-xs text-gray-400 mt-1 font-body line-clamp-1">{product.short_description}</p>
             )}
             <div className="flex items-center justify-between mt-3">
               <div className="flex items-baseline gap-2">
-                <span className="font-mono font-bold text-base text-primary">
+                <span className="font-display font-bold text-base text-[#1B2D6B]">
                   ${product.price?.toLocaleString()}
                 </span>
                 {product.original_price && (
-                  <span className="font-mono text-xs text-muted-foreground line-through">
+                  <span className="text-xs text-gray-400 line-through font-body">
                     ${product.original_price.toLocaleString()}
                   </span>
                 )}
@@ -112,12 +109,12 @@ export default function ProductCard({ product, featured = false }) {
               {product.rating && (
                 <div className="flex items-center gap-1">
                   <Star className="w-3.5 h-3.5 fill-yellow-400 text-yellow-400" />
-                  <span className="text-xs font-mono text-muted-foreground">{product.rating}</span>
+                  <span className="text-xs text-gray-500 font-mono">{product.rating}</span>
                 </div>
               )}
             </div>
             {discount > 0 && (
-              <span className="inline-block mt-2 text-[10px] font-mono text-accent bg-accent/10 px-2 py-0.5 rounded-md font-semibold">
+              <span className="inline-block mt-2 text-[10px] font-mono text-[#3CB54A] bg-[#3CB54A]/10 px-2 py-0.5 rounded-md font-semibold">
                 SAVE {discount}%
               </span>
             )}

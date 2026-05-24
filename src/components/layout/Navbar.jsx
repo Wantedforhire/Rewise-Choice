@@ -19,7 +19,7 @@ export default function Navbar({ cartCount = 0, onCartClick }) {
   const location = useLocation();
 
   useEffect(() => {
-    const handler = () => setScrolled(window.scrollY > 20);
+    const handler = () => setScrolled(window.scrollY > 10);
     window.addEventListener("scroll", handler);
     return () => window.removeEventListener("scroll", handler);
   }, []);
@@ -27,21 +27,11 @@ export default function Navbar({ cartCount = 0, onCartClick }) {
   useEffect(() => setMobileOpen(false), [location]);
 
   return (
-    <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-        scrolled
-          ? "glass-strong py-2 shadow-md"
-          : "bg-white/95 backdrop-blur-sm py-3 border-b border-border"
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between">
+    <nav className={`fixed top-0 left-0 right-0 z-50 bg-white transition-all duration-300 ${scrolled ? "shadow-md" : "border-b border-gray-100"}`}>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between h-16">
         {/* Logo */}
-        <Link to="/" className="flex items-center">
-          <img
-            src={LOGO_URL}
-            alt="ReWise Choice"
-            className="h-10 sm:h-12 w-auto object-contain"
-          />
+        <Link to="/" className="flex items-center shrink-0">
+          <img src={LOGO_URL} alt="ReWise Choice" className="h-9 sm:h-11 w-auto object-contain" />
         </Link>
 
         {/* Desktop nav */}
@@ -51,9 +41,9 @@ export default function Navbar({ cartCount = 0, onCartClick }) {
               key={link.label}
               to={link.path}
               className={`px-4 py-2 text-sm font-body font-medium rounded-lg transition-all duration-200 ${
-                location.pathname === link.path
-                  ? "text-primary font-semibold bg-primary/8"
-                  : "text-foreground/70 hover:text-primary hover:bg-secondary"
+                location.pathname === link.path && !link.path.includes("?")
+                  ? "text-[#1B2D6B] font-semibold bg-[#1B2D6B]/5"
+                  : "text-gray-600 hover:text-[#1B2D6B] hover:bg-gray-50"
               }`}
             >
               {link.label}
@@ -61,32 +51,24 @@ export default function Navbar({ cartCount = 0, onCartClick }) {
           ))}
         </div>
 
-        {/* Right side */}
-        <div className="flex items-center gap-2">
-          <button className="p-2 rounded-lg text-foreground/60 hover:text-primary hover:bg-secondary transition-all">
+        {/* Right */}
+        <div className="flex items-center gap-1">
+          <button className="p-2.5 rounded-lg text-gray-500 hover:text-[#1B2D6B] hover:bg-gray-50 transition-all">
             <Search className="w-5 h-5" />
           </button>
-
-          <button
-            onClick={onCartClick}
-            className="relative p-2 rounded-lg text-foreground/60 hover:text-primary hover:bg-secondary transition-all"
-          >
+          <button onClick={onCartClick} className="relative p-2.5 rounded-lg text-gray-500 hover:text-[#1B2D6B] hover:bg-gray-50 transition-all">
             <ShoppingCart className="w-5 h-5" />
             {cartCount > 0 && (
               <motion.span
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
-                className="absolute -top-1 -right-1 w-5 h-5 bg-accent text-accent-foreground text-[10px] font-mono font-bold rounded-full flex items-center justify-center"
+                className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-[#3CB54A] text-white text-[10px] font-bold rounded-full flex items-center justify-center"
               >
                 {cartCount}
               </motion.span>
             )}
           </button>
-
-          <button
-            className="md:hidden p-2 rounded-lg text-foreground/60 hover:text-primary"
-            onClick={() => setMobileOpen(!mobileOpen)}
-          >
+          <button className="md:hidden p-2.5 rounded-lg text-gray-500" onClick={() => setMobileOpen(!mobileOpen)}>
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
@@ -99,15 +81,11 @@ export default function Navbar({ cartCount = 0, onCartClick }) {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-white border-t border-border shadow-lg"
+            className="md:hidden bg-white border-t border-gray-100 shadow-lg"
           >
             <div className="px-4 py-3 flex flex-col gap-1">
               {NAV_LINKS.map((link) => (
-                <Link
-                  key={link.label}
-                  to={link.path}
-                  className="px-4 py-3 text-sm font-body font-medium rounded-lg text-foreground/70 hover:text-primary hover:bg-secondary transition-all"
-                >
+                <Link key={link.label} to={link.path} className="px-4 py-3 text-sm font-body text-gray-600 hover:text-[#1B2D6B] hover:bg-gray-50 rounded-lg transition-all">
                   {link.label}
                 </Link>
               ))}

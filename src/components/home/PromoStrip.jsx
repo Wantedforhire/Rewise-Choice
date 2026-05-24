@@ -11,7 +11,7 @@ const PROMOS = [
 
 export default function PromoStrip() {
   return (
-    <section className="py-10 px-4 sm:px-6 bg-white border-y border-border">
+    <section className="bg-white py-10 px-4 sm:px-6 border-b border-gray-100">
       <div className="max-w-7xl mx-auto">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
           {PROMOS.map((promo, i) => (
@@ -20,15 +20,15 @@ export default function PromoStrip() {
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: i * 0.1 }}
+              transition={{ delay: i * 0.08 }}
               className="flex items-center gap-4"
             >
-              <div className="w-12 h-12 rounded-xl bg-primary/8 flex items-center justify-center shrink-0">
-                <promo.icon className="w-5 h-5 text-primary" />
+              <div className="w-11 h-11 rounded-xl bg-[#1B2D6B]/8 flex items-center justify-center shrink-0">
+                <promo.icon className="w-5 h-5 text-[#1B2D6B]" />
               </div>
               <div>
-                <p className="font-display font-semibold text-sm text-foreground">{promo.label}</p>
-                <p className="text-xs font-body text-muted-foreground mt-0.5">{promo.desc}</p>
+                <p className="font-display font-semibold text-sm text-[#1B2D6B]">{promo.label}</p>
+                <p className="text-xs font-body text-gray-400 mt-0.5">{promo.desc}</p>
               </div>
             </motion.div>
           ))}
