@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { base44 } from "@/api/base44Client";
-import { X, Plus, Trash2 } from "lucide-react";
+import { X, Plus, Trash2, Upload, Loader2, ImageIcon } from "lucide-react";
 import { toast } from "sonner";
 
 const EMPTY = {
@@ -22,6 +22,18 @@ export default function ProductForm({ product, onClose, onSaved }) {
     cons: product.cons || [],
   } : { ...EMPTY });
   const [saving, setSaving] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [uploadingHover, setUploadingHover] = useState(false);
+  const imageInputRef = useRef(null);
+  const hoverInputRef = useRef(null);
+
+  const uploadImage = async (file, field, setUploading) => {
+    setUploading(true);
+    const { file_url } = await base44.integrations.Core.UploadFile({ file });
+    set(field, file_url);
+    setUploading(false);
+    toast.success("Image uploaded");
+  };
 
   const set = (key, val) => setForm((f) => ({ ...f, [key]: val }));
 
@@ -103,11 +115,76 @@ export default function ProductForm({ product, onClose, onSaved }) {
 
           {/* Media */}
           <Section title="Media & Links">
-            <Field label="Image URL">
-              <input value={form.image_url} onChange={(e) => set("image_url", e.target.value)} placeholder="https://..." className={inputCls} />
+            <Field label="Main Product Image">
+              <div className="flex gap-3 items-start">
+                {/* Preview */}
+                <div className="w-20 h-20 rounded-xl border-2 border-dashed border-gray-200 bg-gray-50 flex items-center justify-center shrink-0 overflow-hidden">
+                  {form.image_url ? (
+                    <img src={form.image_url} alt="preview" className="w-full h-full object-cover" />
+                  ) : (
+                    <ImageIcon className="w-6 h-6 text-gray-300" />
+                  )}
+                </div>
+                <div className="flex-1 space-y-2">
+                  <input
+                    value={form.image_url}
+                    onChange={(e) => set("image_url", e.target.value)}
+                    placeholder="https://... or upload below"
+                    className={inputCls}
+                  />
+                  <input
+                    ref={imageInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => e.target.files?.[0] && uploadImage(e.target.files[0], "image_url", setUploadingImage)}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => imageInputRef.current?.click()}
+                    disabled={uploadingImage}
+                    className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[#1B2D6B]/30 text-[#1B2D6B] text-xs font-display font-semibold hover:bg-[#1B2D6B]/5 transition-all disabled:opacity-60"
+                  >
+                    {uploadingImage ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                    {uploadingImage ? "Uploading..." : "Upload Image"}
+                  </button>
+                </div>
+              </div>
             </Field>
-            <Field label="Hover Image URL">
-              <input value={form.hover_image_url} onChange={(e) => set("hover_image_url", e.target.value)} placeholder="https://..." className={inputCls} />
+            <Field label="Hover Image">
+              <div className="flex gap-3 items-start">
+                <div className="w-20 h-20 rounded-xl border-2 border-dashed border-gray-200 bg-gray-50 flex items-center justify-center shrink-0 overflow-hidden">
+                  {form.hover_image_url ? (
+                    <img src={form.hover_image_url} alt="hover preview" className="w-full h-full object-cover" />
+                  ) : (
+                    <ImageIcon className="w-6 h-6 text-gray-300" />
+                  )}
+                </div>
+                <div className="flex-1 space-y-2">
+                  <input
+                    value={form.hover_image_url}
+                    onChange={(e) => set("hover_image_url", e.target.value)}
+                    placeholder="https://... or upload below"
+                    className={inputCls}
+                  />
+                  <input
+                    ref={hoverInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => e.target.files?.[0] && uploadImage(e.target.files[0], "hover_image_url", setUploadingHover)}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => hoverInputRef.current?.click()}
+                    disabled={uploadingHover}
+                    className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[#1B2D6B]/30 text-[#1B2D6B] text-xs font-display font-semibold hover:bg-[#1B2D6B]/5 transition-all disabled:opacity-60"
+                  >
+                    {uploadingHover ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                    {uploadingHover ? "Uploading..." : "Upload Image"}
+                  </button>
+                </div>
+              </div>
             </Field>
             <Field label="Amazon Affiliate URL">
               <input value={form.amazon_url} onChange={(e) => set("amazon_url", e.target.value)} placeholder="https://amazon.in/dp/..." className={inputCls} />
